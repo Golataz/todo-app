@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meine To-dos</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="app">
+    <h1>Meine To-dos</h1>
+
+    <!-- Formular zum Anlegen neuer Aufgaben -->
+    <form id="todo-form" class="todo-form">
+      <input
+        id="todo-input"
+        type="text"
+        placeholder="Was ist zu tun?"
+        autocomplete="off"
+        required
+      >
+      <button type="submit">Hinzufügen</button>
+    </form>
+
+    <!-- Filter: data-filter sagt JavaScript, welcher Knopf was bedeutet -->
+    <nav id="filters" class="filters">
+      <button type="button" data-filter="all" class="active">Alle</button>
+      <button type="button" data-filter="open">Offen</button>
+      <button type="button" data-filter="done">Erledigt</button>
+    </nav>
+
+    <!-- Hier fügt JavaScript die Aufgaben ein -->
+    <ul id="todo-list" class="todo-list"></ul>
+
+    <p id="todo-count" class="todo-count"></p>
+  </main>
+
+  <!-- type="module" erlaubt uns, den Code auf mehrere Dateien aufzuteilen -->
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
