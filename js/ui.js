@@ -4,6 +4,14 @@
 // ruft ui.js nur die übergebenen Funktionen (onToggle, onDelete) auf –
 // was dann passiert, entscheidet app.js.
 
+import { dueStatus } from './todos.js';
+
+// "2026-12-24" → "24.12.2026"
+function formatDate(isoDate) {
+  const [year, month, day] = isoDate.split('-');
+  return `${day}.${month}.${year}`;
+}
+
 // Text, der erscheint, wenn im gewählten Filter nichts zu sehen ist
 const EMPTY_TEXT = {
   all: 'Noch keine Aufgaben – leg los!',
@@ -59,6 +67,19 @@ function createTodoElement(todo, onToggle, onDelete) {
   deleteBtn.title = 'Löschen';
   deleteBtn.addEventListener('click', () => onDelete(todo.id));
 
-  li.append(checkbox, title, deleteBtn);
+  li.append(checkbox, title);
+
+  // Datum nur anzeigen, wenn die Aufgabe eines hat
+  if (todo.dueDate) {
+    const status = dueStatus(todo);
+    const due = document.createElement('span');
+    due.className = 'todo-due' + (status ? ' ' + status : '');
+    if (status === 'today') due.textContent = 'Heute';
+    else if (status === 'overdue') due.textContent = 'Überfällig · ' + formatDate(todo.dueDate);
+    else due.textContent = formatDate(todo.dueDate);
+    li.append(due);
+  }
+
+  li.append(deleteBtn);
   return li;
 }

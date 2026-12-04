@@ -38,16 +38,23 @@ h1 {
 /* Formular */
 .todo-form {
   display: flex;
+  flex-wrap: wrap; /* auf schmalen Bildschirmen in die nächste Zeile umbrechen */
   gap: 8px;
   margin-bottom: 24px;
 }
 
 .todo-form input {
-  flex: 1;
+  font-family: inherit;
   padding: 10px 12px;
   font-size: 1rem;
   border: 1px solid var(--border);
   border-radius: var(--radius);
+}
+
+/* Das Textfeld nimmt den restlichen Platz ein, das Datumsfeld nur so viel wie nötig */
+.todo-form input[type="text"] {
+  flex: 1;
+  min-width: 140px;
 }
 
 .todo-form input:focus {
@@ -122,6 +129,23 @@ h1 {
 .todo-item.done .todo-title {
   color: var(--muted);
   text-decoration: line-through;
+}
+
+/* Fälligkeitsdatum rechts neben dem Titel */
+.todo-due {
+  font-size: 0.85rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.todo-due.today {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.todo-due.overdue {
+  color: var(--danger);
+  font-weight: 600;
 }
 
 .delete-btn {

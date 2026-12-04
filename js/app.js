@@ -9,6 +9,7 @@ import { renderTodos, renderFilters } from './ui.js';
 
 const form = document.getElementById('todo-form');
 const input = document.getElementById('todo-input');
+const dueInput = document.getElementById('todo-due');
 const list = document.getElementById('todo-list');
 const count = document.getElementById('todo-count');
 const filters = document.getElementById('filters');
@@ -36,8 +37,10 @@ form.addEventListener('submit', event => {
   event.preventDefault(); // verhindert, dass die Seite neu lädt
   const title = input.value.trim();
   if (!title) return;
-  update(addTodo(todos, title));
+  // dueInput.value ist "" (leer) oder ein Datum wie "2026-12-24"
+  update(addTodo(todos, title, dueInput.value));
   input.value = '';
+  dueInput.value = '';
   input.focus();
 });
 

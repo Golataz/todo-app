@@ -8,13 +8,14 @@ Der Nutzer lernt dabei programmieren und ist Anfänger – **jeden Schritt kurz 
 - Reines HTML, CSS und JavaScript, keine Frameworks, kein Build-Schritt
 - Aufgaben werden im Browser gespeichert (`localStorage`)
 - Schlichtes, aufgeräumtes Design
+- Filter: Alle / Offen / Erledigt
+- Fälligkeitsdatum (optional, Format `JJJJ-MM-TT`), Hervorhebung von „Heute“ und „Überfällig“
 
 ## Ziele für später
 
 1. Kategorien
-2. Fälligkeitsdaten
-3. Login
-4. Datenbank (Server), damit jeder Nutzer seine eigene Liste hat
+2. Login
+3. Datenbank (Server), damit jeder Nutzer seine eigene Liste hat
 
 ## Struktur
 
