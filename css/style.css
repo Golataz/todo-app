@@ -14,6 +14,12 @@
   box-sizing: border-box;
 }
 
+/* Sorgt dafür, dass das Attribut "hidden" immer gewinnt –
+   auch gegen display: flex oder grid weiter unten */
+[hidden] {
+  display: none !important;
+}
+
 body {
   margin: 0;
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -31,33 +37,74 @@ body {
 }
 
 h1 {
-  margin: 0 0 24px;
+  margin: 0 0 16px;
   font-size: 1.6rem;
 }
 
-/* Formular */
-.todo-form {
+/* Tabs: der aktive Tab ist unterstrichen */
+.tabs {
   display: flex;
-  flex-wrap: wrap; /* auf schmalen Bildschirmen in die nächste Zeile umbrechen */
-  gap: 8px;
-  margin-bottom: 24px;
+  gap: 4px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--border);
 }
 
-.todo-form input {
+.tabs button {
+  padding: 8px 12px;
+  font-size: 1rem;
+  color: var(--muted);
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px; /* Unterstrich liegt genau auf der grauen Linie */
+  cursor: pointer;
+}
+
+.tabs button:hover {
+  color: var(--text);
+}
+
+.tabs button.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+  font-weight: 600;
+}
+
+/* Formular als Raster:
+   Zeile 1: Textfeld (nimmt den Rest) | Knopf
+   Zeile 2: Kategorie + Datum (über die ganze Breite) */
+.todo-form {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.form-details {
+  grid-column: 1 / -1; /* von der ersten bis zur letzten Spalte */
+  display: flex;
+  gap: 8px;
+}
+
+.todo-form input,
+.todo-form select {
   font-family: inherit;
   padding: 10px 12px;
   font-size: 1rem;
+  color: var(--text);
+  background: var(--card);
   border: 1px solid var(--border);
   border-radius: var(--radius);
 }
 
-/* Das Textfeld nimmt den restlichen Platz ein, das Datumsfeld nur so viel wie nötig */
-.todo-form input[type="text"] {
+.form-details select,
+.form-details input {
   flex: 1;
-  min-width: 140px;
+  font-size: 0.9rem;
 }
 
-.todo-form input:focus {
+.todo-form input:focus,
+.todo-form select:focus {
   outline: 2px solid var(--accent);
   border-color: transparent;
 }
@@ -72,11 +119,18 @@ h1 {
   cursor: pointer;
 }
 
-/* Filter */
+/* Filterleiste: Status-Knöpfe links, Kategorie-Auswahl rechts */
+.filter-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
 .filters {
   display: flex;
   gap: 4px;
-  margin-bottom: 8px;
 }
 
 .filters button {
@@ -97,6 +151,16 @@ h1 {
 .filters button.active {
   color: var(--accent);
   border-color: var(--border);
+}
+
+#category-filter {
+  font-family: inherit;
+  font-size: 0.9rem;
+  padding: 6px 8px;
+  color: var(--text);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
 }
 
 /* Liste */
@@ -125,10 +189,26 @@ h1 {
   word-break: break-word;
 }
 
-/* Erledigte Aufgaben durchstreichen */
+/* Erledigte Einträge durchstreichen */
 .todo-item.done .todo-title {
   color: var(--muted);
   text-decoration: line-through;
+}
+
+/* Kategorie-Etikett. Die Farbe setzt JavaScript in --cat-color,
+   color-mix macht daraus einen hellen Hintergrund. */
+.todo-category {
+  padding: 2px 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--cat-color);
+  background: color-mix(in srgb, var(--cat-color) 12%, white);
+  border-radius: 999px;
+}
+
+.todo-item.done .todo-category {
+  opacity: 0.5;
 }
 
 /* Fälligkeitsdatum rechts neben dem Titel */
@@ -163,10 +243,33 @@ h1 {
   background: #fef2f2;
 }
 
+/* Fußzeile: Zähler links, "Abgehakte entfernen" rechts */
+.list-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 16px;
+}
+
 .todo-count {
-  margin: 16px 0 0;
+  margin: 0;
   color: var(--muted);
   font-size: 0.9rem;
+}
+
+.clear-done {
+  padding: 4px 8px;
+  font-size: 0.9rem;
+  color: var(--muted);
+  background: none;
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.clear-done:hover {
+  color: var(--danger);
+  background: #fef2f2;
 }
 
 .empty {

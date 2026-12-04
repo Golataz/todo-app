@@ -1,10 +1,11 @@
 // ui.js – Darstellung
 //
-// Baut aus der Aufgabenliste das HTML. Wenn der Nutzer etwas anklickt,
+// Baut aus einer Liste das HTML. Wenn der Nutzer etwas anklickt,
 // ruft ui.js nur die übergebenen Funktionen (onToggle, onDelete) auf –
 // was dann passiert, entscheidet app.js.
 
 import { dueStatus } from './todos.js';
+import { CATEGORIES, findCategory } from './categories.js';
 
 // "2026-12-24" → "24.12.2026"
 function formatDate(isoDate) {
@@ -12,74 +13,93 @@ function formatDate(isoDate) {
   return `${day}.${month}.${year}`;
 }
 
-// Text, der erscheint, wenn im gewählten Filter nichts zu sehen ist
-const EMPTY_TEXT = {
-  all: 'Noch keine Aufgaben – leg los!',
-  open: 'Alles erledigt 🎉',
-  done: 'Noch nichts erledigt.',
-};
+// Füllt ein <select> mit einer ersten Option (z. B. "Alle Kategorien")
+// und danach allen Kategorien aus categories.js
+export function fillCategorySelect(selectEl, firstLabel, firstValue) {
+  selectEl.append(new Option(firstLabel, firstValue));
+  for (const category of CATEGORIES) {
+    selectEl.append(new Option(category.label, category.id));
+  }
+}
 
-// allTodos: die ganze Liste (für den Zähler)
-// visibleTodos: nur die, die der Filter durchlässt (für die Anzeige)
-export function renderTodos(listEl, countEl, allTodos, visibleTodos, filter, { onToggle, onDelete }) {
-  listEl.innerHTML = ''; // alte Einträge entfernen
+// Zeichnet die ganze Liste neu.
+// - allItems:     alle Einträge der Liste (für den Zähler)
+// - visibleItems: nur die, die die Filter durchlassen (für die Anzeige)
+// - emptyText:    was erscheint, wenn nichts zu sehen ist
+// - countLabel:   z. B. "offen" oder "noch zu kaufen"
+export function renderList(els, { allItems, visibleItems, emptyText, countLabel }, { onToggle, onDelete }) {
+  els.list.innerHTML = ''; // alte Einträge entfernen
 
-  if (visibleTodos.length === 0) {
+  if (visibleItems.length === 0) {
     const li = document.createElement('li');
     li.className = 'empty';
-    li.textContent = EMPTY_TEXT[filter];
-    listEl.append(li);
+    li.textContent = emptyText;
+    els.list.append(li);
   }
 
-  for (const todo of visibleTodos) {
-    listEl.append(createTodoElement(todo, onToggle, onDelete));
+  for (const item of visibleItems) {
+    els.list.append(createItemElement(item, onToggle, onDelete));
   }
 
-  const open = allTodos.filter(t => !t.done).length;
-  countEl.textContent = `${open} von ${allTodos.length} offen`;
+  const open = allItems.filter(item => !item.done).length;
+  els.count.textContent = `${open} von ${allItems.length} ${countLabel}`;
+
+  // "Abgehakte entfernen" nur zeigen, wenn es etwas zu entfernen gibt
+  els.clearDone.hidden = !allItems.some(item => item.done);
 }
 
-// Markiert den Knopf des aktiven Filters
-export function renderFilters(filtersEl, filter) {
-  for (const button of filtersEl.querySelectorAll('button')) {
-    button.classList.toggle('active', button.dataset.filter === filter);
+// Markiert in einer Knopfleiste den aktiven Knopf.
+// attribute: welches data-Attribut verglichen wird, z. B. "filter" oder "list"
+export function markActive(containerEl, attribute, value) {
+  for (const button of containerEl.querySelectorAll('button')) {
+    button.classList.toggle('active', button.dataset[attribute] === value);
   }
 }
 
-function createTodoElement(todo, onToggle, onDelete) {
+function createItemElement(item, onToggle, onDelete) {
   const li = document.createElement('li');
-  li.className = 'todo-item' + (todo.done ? ' done' : '');
+  li.className = 'todo-item' + (item.done ? ' done' : '');
 
   const checkbox = document.createElement('input');
   checkbox.type = 'checkbox';
-  checkbox.checked = todo.done;
-  checkbox.addEventListener('change', () => onToggle(todo.id));
+  checkbox.checked = item.done;
+  checkbox.addEventListener('change', () => onToggle(item.id));
 
   // textContent statt innerHTML: so kann niemand über den Titel
   // fremden HTML-Code einschleusen.
   const title = document.createElement('span');
   title.className = 'todo-title';
-  title.textContent = todo.title;
+  title.textContent = item.title;
+
+  li.append(checkbox, title);
+
+  // Kategorie nur anzeigen, wenn der Eintrag eine hat
+  const category = findCategory(item.category);
+  if (category) {
+    const badge = document.createElement('span');
+    badge.className = 'todo-category';
+    badge.textContent = category.label;
+    badge.style.setProperty('--cat-color', category.color);
+    li.append(badge);
+  }
+
+  // Datum nur anzeigen, wenn der Eintrag eines hat
+  if (item.dueDate) {
+    const status = dueStatus(item);
+    const due = document.createElement('span');
+    due.className = 'todo-due' + (status ? ' ' + status : '');
+    if (status === 'today') due.textContent = 'Heute';
+    else if (status === 'overdue') due.textContent = 'Überfällig · ' + formatDate(item.dueDate);
+    else due.textContent = formatDate(item.dueDate);
+    li.append(due);
+  }
 
   const deleteBtn = document.createElement('button');
   deleteBtn.className = 'delete-btn';
   deleteBtn.textContent = '✕';
   deleteBtn.title = 'Löschen';
-  deleteBtn.addEventListener('click', () => onDelete(todo.id));
-
-  li.append(checkbox, title);
-
-  // Datum nur anzeigen, wenn die Aufgabe eines hat
-  if (todo.dueDate) {
-    const status = dueStatus(todo);
-    const due = document.createElement('span');
-    due.className = 'todo-due' + (status ? ' ' + status : '');
-    if (status === 'today') due.textContent = 'Heute';
-    else if (status === 'overdue') due.textContent = 'Überfällig · ' + formatDate(todo.dueDate);
-    else due.textContent = formatDate(todo.dueDate);
-    li.append(due);
-  }
-
+  deleteBtn.addEventListener('click', () => onDelete(item.id));
   li.append(deleteBtn);
+
   return li;
 }

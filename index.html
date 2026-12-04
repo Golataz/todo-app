@@ -3,14 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Meine To-dos</title>
+  <title>Meine Listen</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <main class="app">
-    <h1>Meine To-dos</h1>
+    <h1>Meine Listen</h1>
 
-    <!-- Formular zum Anlegen neuer Aufgaben -->
+    <!-- Tabs: data-list sagt JavaScript, welche Liste gemeint ist -->
+    <nav id="tabs" class="tabs">
+      <button type="button" data-list="todos" class="active">Aufgaben</button>
+      <button type="button" data-list="shopping">Einkaufsliste</button>
+    </nav>
+
+    <!-- Formular zum Anlegen neuer Einträge -->
     <form id="todo-form" class="todo-form">
       <input
         id="todo-input"
@@ -19,22 +25,34 @@
         autocomplete="off"
         required
       >
-      <!-- type="date" zeigt einen Kalender. Ohne "required" ist das Datum freiwillig. -->
-      <input id="todo-due" type="date" title="Fällig am (optional)">
       <button type="submit">Hinzufügen</button>
+
+      <!-- Nur bei Aufgaben sichtbar (bei der Einkaufsliste blendet JavaScript das aus) -->
+      <div id="form-details" class="form-details">
+        <!-- Die Kategorien fügt JavaScript aus categories.js ein -->
+        <select id="todo-category" title="Kategorie (optional)"></select>
+        <!-- type="date" zeigt einen Kalender. Ohne "required" ist das Datum freiwillig. -->
+        <input id="todo-due" type="date" title="Fällig am (optional)">
+      </div>
     </form>
 
-    <!-- Filter: data-filter sagt JavaScript, welcher Knopf was bedeutet -->
-    <nav id="filters" class="filters">
-      <button type="button" data-filter="all" class="active">Alle</button>
-      <button type="button" data-filter="open">Offen</button>
-      <button type="button" data-filter="done">Erledigt</button>
-    </nav>
+    <!-- Filter (nur bei Aufgaben sichtbar) -->
+    <div id="filter-bar" class="filter-bar">
+      <nav id="filters" class="filters">
+        <button type="button" data-filter="all" class="active">Alle</button>
+        <button type="button" data-filter="open">Offen</button>
+        <button type="button" data-filter="done">Erledigt</button>
+      </nav>
+      <select id="category-filter" title="Nach Kategorie filtern"></select>
+    </div>
 
-    <!-- Hier fügt JavaScript die Aufgaben ein -->
+    <!-- Hier fügt JavaScript die Einträge ein -->
     <ul id="todo-list" class="todo-list"></ul>
 
-    <p id="todo-count" class="todo-count"></p>
+    <footer class="list-footer">
+      <p id="todo-count" class="todo-count"></p>
+      <button type="button" id="clear-done" class="clear-done">Abgehakte entfernen</button>
+    </footer>
   </main>
 
   <!-- type="module" erlaubt uns, den Code auf mehrere Dateien aufzuteilen -->
