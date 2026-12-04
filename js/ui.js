@@ -71,7 +71,15 @@ function createItemElement(item, onToggle, onDelete) {
   title.className = 'todo-title';
   title.textContent = item.title;
 
-  li.append(checkbox, title);
+  // Titel und Zusatzinfos (Kategorie, Datum) stecken in einem gemeinsamen Kasten.
+  // So kann CSS die Infos auf schmalen Bildschirmen unter den Titel schieben.
+  const content = document.createElement('div');
+  content.className = 'todo-content';
+  const meta = document.createElement('div');
+  meta.className = 'todo-meta';
+  content.append(title, meta);
+
+  li.append(checkbox, content);
 
   // Kategorie nur anzeigen, wenn der Eintrag eine hat
   const category = findCategory(item.category);
@@ -80,7 +88,7 @@ function createItemElement(item, onToggle, onDelete) {
     badge.className = 'todo-category';
     badge.textContent = category.label;
     badge.style.setProperty('--cat-color', category.color);
-    li.append(badge);
+    meta.append(badge);
   }
 
   // Datum nur anzeigen, wenn der Eintrag eines hat
@@ -91,8 +99,11 @@ function createItemElement(item, onToggle, onDelete) {
     if (status === 'today') due.textContent = 'Heute';
     else if (status === 'overdue') due.textContent = 'Überfällig · ' + formatDate(item.dueDate);
     else due.textContent = formatDate(item.dueDate);
-    li.append(due);
+    meta.append(due);
   }
+
+  // Leeren Kasten entfernen, damit er keinen Platz belegt
+  if (!meta.hasChildNodes()) meta.remove();
 
   const deleteBtn = document.createElement('button');
   deleteBtn.className = 'delete-btn';

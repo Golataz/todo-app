@@ -184,9 +184,24 @@ h1 {
   cursor: pointer;
 }
 
+/* Kasten mit Titel + Infos: Titel links, Infos rechts daneben */
+.todo-content {
+  flex: 1;
+  min-width: 0; /* erlaubt dem Kasten, schmaler als sein Inhalt zu werden */
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
 .todo-title {
   flex: 1;
   word-break: break-word;
+}
+
+.todo-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 /* Erledigte Einträge durchstreichen */
@@ -276,4 +291,48 @@ h1 {
   padding: 24px 0;
   color: var(--muted);
   text-align: center;
+}
+
+/* --- Handy ---
+   Diese Regeln gelten nur, wenn der Bildschirm höchstens 560px breit ist.
+   Sie überschreiben die Regeln weiter oben. */
+@media (max-width: 560px) {
+  /* Karte füllt den ganzen Bildschirm */
+  .app {
+    margin: 0;
+    padding: 20px 16px;
+    min-height: 100vh;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  /* Infos (Kategorie, Datum) unter den Titel statt daneben */
+  .todo-content {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  /* Filterleiste darf umbrechen */
+  .filter-bar {
+    flex-wrap: wrap;
+  }
+
+  /* 16px Schrift verhindert, dass iPhones beim Antippen ins Feld hineinzoomen */
+  .todo-form input,
+  .todo-form select,
+  .form-details select,
+  .form-details input {
+    font-size: 16px;
+  }
+
+  /* Größere Antippflächen für Finger */
+  .todo-item {
+    padding: 14px 0;
+  }
+
+  .todo-item input[type="checkbox"] {
+    width: 22px;
+    height: 22px;
+  }
 }
